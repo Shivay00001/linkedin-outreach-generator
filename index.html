@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkedIn Outreach Generator — free, no signup</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+         margin: 0; background: #0d1b3e; color: #eaf0ff; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 26px; margin: 4px 0 2px; }
+  .sub { color: #9fb4e8; margin: 0 0 20px; }
+  .card { background: #16294f; border: 1px solid #2b4a86; border-radius: 12px;
+          padding: 18px; margin-bottom: 16px; }
+  .warn { background: #3a2f10; border: 1px solid #e0a800; border-radius: 12px;
+          padding: 12px 18px; margin-bottom: 16px; font-size: 14px; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  .hint { font-weight: 400; color: #9fb4e8; font-size: 13px; }
+  input[type=text], select, textarea {
+    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #2b4a86;
+    background: #0d1b3e; color: #eaf0ff; font-size: 15px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 180px; }
+  button { background: #2b5ce6; color: #fff; border: 0; border-radius: 8px;
+           padding: 11px 18px; font-size: 15px; cursor: pointer; margin-top: 14px; }
+  button.ghost { background: transparent; border: 1px solid #2b4a86; }
+  button.small { padding: 6px 12px; font-size: 13px; margin-top: 6px; }
+  button:hover { filter: brightness(1.15); }
+  .check { margin-top: 10px; color: #cdd9f5; }
+  .check input { margin-right: 6px; }
+  .radios label { display: inline-block; font-weight: 400; margin: 4px 16px 4px 0; color: #cdd9f5; }
+  #status { font-size: 13px; color: #9fb4e8; margin-top: 8px; }
+  .err { color: #ff9a9a; font-weight: 600; }
+  .score { font-size: 44px; font-weight: 800; }
+  .grade { font-size: 22px; font-weight: 700; color: #ffd166; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #2b4a86;
+           vertical-align: top; }
+  .msg { border: 1px solid #2b4a86; border-radius: 8px; padding: 12px;
+         margin: 10px 0; background: #0d1b3e; }
+  .msg h4 { margin: 0 0 6px; }
+  .msg p { margin: 6px 0; font-size: 15px; line-height: 1.55; }
+  .chars { font-size: 13px; color: #9fb4e8; }
+  .chars.over { color: #ff9a9a; font-weight: 700; }
+  .flag { border-left: 3px solid #ffd166; padding: 6px 10px; margin: 8px 0;
+          background: #0d1b3e; border-radius: 0 8px 8px 0; }
+  .flag b { color: #ffd166; }
+  .muted { color: #9fb4e8; font-size: 13px; }
+  .ok { color: #7ee2a8; font-weight: 700; }
+  .bad { color: #ff9a9a; font-weight: 700; }
+  .saved-item { display: flex; justify-content: space-between; gap: 8px;
+                padding: 8px 0; border-bottom: 1px solid #2b4a86; }
+  .saved-item a { color: #7db3ff; cursor: pointer; }
+  .hidden { display: none; }
+  pre { background: #0d1b3e; border: 1px solid #2b4a86; border-radius: 8px;
+        padding: 12px; overflow: auto; font-size: 13px; white-space: pre-wrap;
+        word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>LinkedIn Outreach Generator</h1>
+  <p class="sub">Prospect + one specific reason → 3 connection-note variants that
+  actually fit LinkedIn's character limit, plus the after-accept DM, a
+  follow-up and a final nudge — each scored 0–100. Free, no signup, no
+  credit card.</p>
+  <div class="warn"><b>No pitch ever goes in a connection note</b> — pitching in
+  the note hurts acceptance. The pitch lives only in the after-accept DM.
+  <b>Send manually</b> — LinkedIn restricts automation and bulk sending.
+  Free accounts get ~5 personalised connection notes a month.</div>
+
+  <div class="card">
+    <div class="row">
+      <div><label>Prospect's first name *
+        <input type="text" id="first_name" placeholder="Asha"></label></div>
+      <div><label>Prospect's company *
+        <input type="text" id="company" placeholder="Acme Corp"></label></div>
+      <div><label>Prospect's role
+        <input type="text" id="role" placeholder="Head of Sales"></label></div>
+    </div>
+    <div class="row">
+      <div><label>Why them? <span class="hint">what caught your eye</span>
+        <select id="reason_type">
+          <option value="post">Their post</option>
+          <option value="talk">Their talk</option>
+          <option value="event">An event</option>
+          <option value="mutual">A mutual connection</option>
+          <option value="school">Same school</option>
+          <option value="group">A LinkedIn group</option>
+          <option value="news">Company news</option>
+          <option value="other">Something else</option>
+        </select></label></div>
+      <div><label>Your name <span class="hint">optional — used to sign DMs</span>
+        <input type="text" id="your_name" placeholder="Shivay"></label></div>
+    </div>
+    <label>The detail <span class="hint">one short line — post topic, talk title,
+      event name, mutual connection's name, school, group, or the news</span>
+      <input type="text" id="why_detail" placeholder="AI in hiring"></label>
+    <label>Your offer / profile <span class="hint">one line — what you do + who
+      it's for; used only in the after-accept DM, never in the note</span>
+      <textarea id="your_offer" rows="2" placeholder="run a WhatsApp AI agent agency for clinics"></textarea></label>
+    <div class="row">
+      <div><label>Your goal
+        <select id="goal">
+          <option value="connect">Just connect</option>
+          <option value="pitch">Pitch (after they accept)</option>
+          <option value="job-seeker">Job seeker</option>
+          <option value="recruiter">Recruiter</option>
+          <option value="collaboration">Collaboration</option>
+          <option value="referral">Referral ask</option>
+        </select></label></div>
+      <div><label>Tone
+        <select id="tone">
+          <option value="warm">Warm</option>
+          <option value="professional">Professional</option>
+          <option value="direct">Direct</option>
+        </select></label></div>
+    </div>
+    <label>LinkedIn account <span class="hint">sets the note character limit</span></label>
+    <div class="radios">
+      <label><input type="radio" name="account_type" value="free" checked> Free — 200 chars/note</label>
+      <label><input type="radio" name="account_type" value="premium"> Premium — 300 chars/note</label>
+    </div>
+    <div class="check"><label><input type="checkbox" id="polish"> Polish wording with a free LLM (optional — needs LLM_PROVIDER + LLM_API_KEY env)</label></div>
+    <button id="go">Generate outreach pack</button>
+    <button class="ghost" id="fillDemo">Try a demo prospect</button>
+    <div id="status"></div>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="card">
+      <div><span class="score" id="score"></span> <span class="grade" id="grade"></span>
+        <span class="muted" id="llmTag"></span></div>
+      <p class="muted" id="metaLine"></p>
+      <h3>Connection notes — copy, paste in LinkedIn, send manually</h3>
+      <div id="notes"></div>
+      <h3>Direct messages — only after they accept</h3>
+      <div id="dms"></div>
+      <h3>Flags &amp; fixes</h3>
+      <div id="flags"></div>
+      <h3>Timing</h3>
+      <div id="timing"></div>
+      <button id="saveBtn">Save this pack</button>
+      <button class="ghost" id="exportMd">Export .md</button>
+      <button class="ghost" id="exportTxt">Export .txt</button>
+      <button class="ghost" id="exportJson">Export .json</button>
+      <div id="saveStatus" class="muted"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Saved packs</h3>
+    <div id="saved">Loading…</div>
+  </div>
+</div>
+<script>
+let current = null, currentId = null;
+const $ = id => document.getElementById(id);
+async function api(method, path, payload) {
+  const r = await fetch(path, {method, headers: {"Content-Type": "application/json"},
+    body: payload === undefined ? undefined : JSON.stringify(payload)});
+  const t = await r.text();
+  let j; try { j = JSON.parse(t); } catch (e) { j = {error: t}; }
+  return {status: r.status, body: j};
+}
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function factorTable(score) {
+  return "<table><tr><th>Factor</th><th>Points</th><th>Detail</th></tr>" +
+    score.factors.map(f => "<tr><td>" + esc(f.name) + "</td><td>" + f.points + "/" + f.max +
+      "</td><td>" + esc(f.detail) + "</td></tr>").join("") + "</table>";
+}
+function msgCard(m, kind) {
+  const over = m.chars > m.limit;
+  return "<div class='msg'><h4>" + esc(m.label) + " — " + m.score.total + "/100 (grade " +
+    m.score.grade + ")</h4><p>" + esc(m.text) + "</p>" +
+    "<div class='chars" + (over ? " over" : "") + "'>" + m.chars + "/" + m.limit +
+    " characters" + (m.truncated ? " — trimmed to fit" : "") + "</div>" +
+    "<button class='small' data-copy='" + esc(m.text).replace(/'/g, "&#39;") +
+    "'>Copy</button>" + factorTable(m.score) + "</div>";
+}
+async function refreshSaved() {
+  const {body} = await api("GET", "/api/outreachs");
+  const el = $("saved");
+  if (!body.items || !body.items.length) { el.textContent = "No saved packs yet."; return; }
+  el.innerHTML = body.items.map(i =>
+    "<div class='saved-item'><span>" + esc(i.title) + "</span><span>" +
+    "<a data-open='" + i.id + "'>Open</a> · " +
+    "<a data-del='" + i.id + "'>Delete</a> · " +
+    "<a href='/api/export/" + i.id + "?fmt=md'>.md</a> · " +
+    "<a href='/api/export/" + i.id + "?fmt=txt'>.txt</a></span></div>").join("");
+  el.querySelectorAll("[data-open]").forEach(a => a.onclick = () => openSaved(a.dataset.open));
+  el.querySelectorAll("[data-del]").forEach(a => a.onclick = async () => {
+    await api("POST", "/api/outreachs/delete", {id: a.dataset.del});
+    refreshSaved();
+  });
+}
+async function openSaved(id) {
+  const {status, body} = await api("GET", "/api/outreach/" + id);
+  if (status !== 200) { $("status").textContent = "Could not open saved pack."; return; }
+  currentId = id; showResult(body.entry.result);
+}
+function showResult(r) {
+  current = r;
+  $("score").textContent = r.score + "/100";
+  $("grade").textContent = "Grade " + r.grade;
+  $("llmTag").textContent = r.llm_used ? " · LLM-polished" : " · rule-based (no key)";
+  $("metaLine").textContent = r.prospect.first_name + " @ " + r.prospect.company +
+    " · Goal: " + r.goal + " · Tone: " + r.tone + " · " +
+    (r.account_type === "free" ? "Free account" : "Premium account") +
+    " (" + r.note_limit + "-char notes)";
+  $("notes").innerHTML = r.notes.map(m => msgCard(m, "note")).join("");
+  $("dms").innerHTML = r.dms.map(m => msgCard(m, "dm")).join("");
+  $("flags").innerHTML = r.flags.length ? r.flags.map(f =>
+    "<div class='flag'><b>" + esc(f.code) + ":</b> " + esc(f.message) +
+    "<br><span class='muted'>Fix: " + esc(f.fix) + "</span></div>").join("") :
+    "<p class='ok'>No flags — clean pack.</p>";
+  $("timing").innerHTML = Object.entries(r.timing).map(([k, v]) =>
+    "<p><b>" + esc(k.replace(/_/g, " ")) + ":</b> " + esc(v) + "</p>").join("");
+  $("result").classList.remove("hidden");
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied!"; }
+    catch (e) { b.textContent = "Select + copy manually"; }
+    setTimeout(() => b.textContent = "Copy", 1500);
+  });
+  $("result").scrollIntoView({behavior: "smooth"});
+}
+$("go").onclick = async () => {
+  $("status").textContent = "Generating…";
+  const payload = {
+    first_name: $("first_name").value, company: $("company").value,
+    role: $("role").value, reason_type: $("reason_type").value,
+    why_detail: $("why_detail").value, your_offer: $("your_offer").value,
+    goal: $("goal").value, tone: $("tone").value,
+    your_name: $("your_name").value,
+    account_type: document.querySelector("input[name=account_type]:checked").value,
+    polish: $("polish").checked
+  };
+  const {status, body} = await api("POST", "/api/outreach", payload);
+  if (status !== 200) {
+    $("status").innerHTML = "<span class='err'>Error: " + esc(body.error || "failed") + "</span>";
+    return;
+  }
+  currentId = null; $("saveStatus").textContent = "";
+  $("status").textContent = "";
+  showResult(body.result);
+};
+$("fillDemo").onclick = () => {
+  $("first_name").value = "Asha"; $("company").value = "Acme Corp";
+  $("role").value = "Head of Sales"; $("reason_type").value = "post";
+  $("why_detail").value = "AI in hiring";
+  $("your_offer").value = "run a WhatsApp AI agent agency for clinics";
+  $("goal").value = "pitch"; $("tone").value = "warm";
+  $("your_name").value = "Shivay";
+};
+$("saveBtn").onclick = async () => {
+  if (!current) return;
+  const {status, body} = await api("POST", "/api/outreachs/save", {result: current});
+  if (status === 200) {
+    currentId = body.id;
+    $("saveStatus").textContent = "Saved (id " + body.id + ").";
+    refreshSaved();
+  } else { $("saveStatus").textContent = "Save failed: " + (body.error || ""); }
+};
+function doExport(fmt) {
+  if (!currentId) { $("saveStatus").textContent = "Save the pack first, then export."; return; }
+  window.open("/api/export/" + currentId + "?fmt=" + fmt, "_blank");
+}
+$("exportMd").onclick = () => doExport("md");
+$("exportTxt").onclick = () => doExport("txt");
+$("exportJson").onclick = () => doExport("json");
+(async () => {
+  const {body} = await api("GET", "/api/status");
+  $("status").textContent = body.llm || "";
+  refreshSaved();
+})();
+</script>
+</body>
+</html>
